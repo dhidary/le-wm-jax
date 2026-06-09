@@ -27,7 +27,7 @@ from le_wm_jax.checkpoint import load_lewm_jax
 model = load_lewm_jax("DavidHidary/lewm-pusht-jax")
 ```
 
-Released JAX checkpoints:
+Released JAX checkpoints at https://huggingface.co/DavidHidary:
 
 ```text
 pusht     DavidHidary/lewm-pusht-jax
