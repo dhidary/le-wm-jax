@@ -1,0 +1,22 @@
+[project]
+name = "le-wm-jax"
+version = "0.1.0"
+description = "JAX/Equinox port of LeWorldModel"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "einops>=0.8",
+    "equinox>=0.11.10",
+    "h5py>=3.11",
+    "hdf5plugin>=5.0",
+    "huggingface-hub>=0.24.0",
+    "jax>=0.4.31",
+    "numpy>=1.26",
+    "pillow>=10.0",
+    "safetensors>=0.4.5",
+    "torch>=2.4",
+    "transformers>=4.44",
+]
+
+[tool.uv]
+package = false

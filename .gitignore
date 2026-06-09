@@ -1,0 +1,30 @@
+__pycache__/
+*.py[codz]
+*$py.class
+.DS_Store
+
+.venv/
+.cache/
+.env
+.env.*
+!.env.example
+
+# Local LeWM data, checkpoints, and generated reports.
+.data/
+artifacts/
+outputs/
+
+*.h5
+*.h5.zst
+*.tar.zst
+*.pt
+*.safetensors
+*.eqx
+*.gif
+*.mp4
+*.m4v
+
+# Build artifacts.
+build/
+dist/
+*.egg-info/
