@@ -24,17 +24,17 @@ uv run python -c "import jax; print(jax.devices())" #run with --worker=all if mu
 ```python
 from le_wm_jax.checkpoint import load_lewm_jax
 
-model = load_lewm_jax("DavidHidary/lewm-pusht-jax")
+model = load_lewm_jax("DavidHidary/lewm-jax", subfolder="pusht")
 ```
 
-Released JAX checkpoints at https://huggingface.co/DavidHidary:
+All four checkpoints are in [DavidHidary/lewm-jax](https://huggingface.co/DavidHidary/lewm-jax). Pass the environment's folder name as `subfolder`. Each folder contains `config.json` and `model.safetensors`.
 
-```text
-pusht     DavidHidary/lewm-pusht-jax
-cube      DavidHidary/lewm-cube-jax
-tworoom   DavidHidary/lewm-tworooms-jax
-reacher   DavidHidary/lewm-reacher-jax
-```
+| Environment | `subfolder` |
+| --- | --- |
+| PushT | [`pusht`](https://huggingface.co/DavidHidary/lewm-jax/tree/main/pusht) |
+| Cube | [`cube`](https://huggingface.co/DavidHidary/lewm-jax/tree/main/cube) |
+| TwoRooms | [`tworooms`](https://huggingface.co/DavidHidary/lewm-jax/tree/main/tworooms) |
+| Reacher | [`reacher`](https://huggingface.co/DavidHidary/lewm-jax/tree/main/reacher) |
 
 ## Load An Original LeWM Checkpoint
 
@@ -65,7 +65,7 @@ import jax.numpy as jnp
 
 from le_wm_jax.checkpoint import load_lewm_jax
 
-model = load_lewm_jax("DavidHidary/lewm-pusht-jax")
+model = load_lewm_jax("DavidHidary/lewm-jax", subfolder="pusht")
 
 info = {
     "pixels": jnp.zeros((1, 1, 3, 3, 224, 224), dtype=jnp.float32),
@@ -117,7 +117,8 @@ uv run python torch_reference/compare.py \
   --mode real \
   --task pusht \
   --checkpoint quentinll/lewm-pusht \
-  --jax-checkpoint DavidHidary/lewm-pusht-jax \
+  --jax-checkpoint DavidHidary/lewm-jax \
+  --jax-subfolder pusht \
   --pusht-dataset /path/to/pusht_expert_train.h5 \
   --num-examples 100 \
   --output-json /tmp/lewm_pusht_compare.json

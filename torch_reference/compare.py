@@ -394,10 +394,12 @@ def compare_fake_checkpoint(checkpoint: str) -> dict[str, Any]:
 def compare_fake_jax_checkpoint(
     torch_checkpoint: str,
     jax_checkpoint: str,
+    *,
+    subfolder: str | None = None,
 ) -> dict[str, Any]:
     report = compare_models(
         load_torch_lewm_from_hf(torch_checkpoint),
-        load_lewm_jax(jax_checkpoint),
+        load_lewm_jax(jax_checkpoint, subfolder=subfolder),
     )
     report.update(
         {
@@ -405,6 +407,8 @@ def compare_fake_jax_checkpoint(
             "jax_checkpoint": jax_checkpoint,
         }
     )
+    if subfolder is not None:
+        report["jax_subfolder"] = subfolder
     return report
 
 
@@ -427,7 +431,12 @@ def compare_real_task(task: str, args) -> dict[str, Any]:
 
     torch_model = load_torch_lewm_from_hf(checkpoint)
     jax_source = args.jax_checkpoint[0] if args.jax_checkpoint and len(args.task) == 1 else None
-    jax_model = load_lewm_jax(jax_source) if jax_source else load_lewm_hf(checkpoint)
+    jax_subfolder = args.jax_subfolder[0] if args.jax_subfolder else None
+    jax_model = (
+        load_lewm_jax(jax_source, subfolder=jax_subfolder)
+        if jax_source
+        else load_lewm_hf(checkpoint)
+    )
     action_dim = int(jax_model.action_encoder.patch_weight.shape[1])
 
     examples = []
@@ -460,6 +469,8 @@ def compare_real_task(task: str, args) -> dict[str, Any]:
             "raw_action_dim": spec["raw_action_dim"],
         }
     )
+    if jax_subfolder is not None:
+        report["jax_subfolder"] = jax_subfolder
     return report
 
 
@@ -498,6 +509,11 @@ def main() -> None:
             "overrides the JAX model only when exactly one --task is set."
         ),
     )
+    parser.add_argument(
+        "--jax-subfolder",
+        action="append",
+        help="Checkpoint subfolder. When used, supply one for each --jax-checkpoint in order.",
+    )
     parser.add_argument("--output-json", default=None)
 
     parser.add_argument("--pusht-dataset", default=DEFAULT_TASKS["pusht"]["dataset"])
@@ -507,6 +523,8 @@ def main() -> None:
 
     parser.add_argument("--num-examples", type=int, default=1)
     args = parser.parse_args()
+    if args.jax_subfolder and len(args.jax_subfolder) != len(args.jax_checkpoint or []):
+        parser.error("--jax-subfolder count must match --jax-checkpoint count.")
 
     args.task = args.task or list(DEFAULT_TASKS)
     report: dict[str, Any] = {
@@ -521,10 +539,14 @@ def main() -> None:
             raise ValueError("--jax-checkpoint count must match fake-mode checkpoint count.")
         for idx, checkpoint in enumerate(torch_checkpoints):
             if args.jax_checkpoint:
-                key = f"{checkpoint} -> {args.jax_checkpoint[idx]}"
+                jax_checkpoint = args.jax_checkpoint[idx]
+                subfolder = args.jax_subfolder[idx] if args.jax_subfolder else None
+                suffix = f" ({subfolder})" if subfolder is not None else ""
+                key = f"{checkpoint} -> {jax_checkpoint}{suffix}"
                 report["fake"][key] = compare_fake_jax_checkpoint(
                     checkpoint,
-                    args.jax_checkpoint[idx],
+                    jax_checkpoint,
+                    subfolder=subfolder,
                 )
             else:
                 report["fake"][checkpoint] = compare_fake_checkpoint(checkpoint)

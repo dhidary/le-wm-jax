@@ -29,6 +29,7 @@ from le_wm_jax.vit import (
 )
 
 SAFETENSORS_NAME = "model.safetensors"
+JAX_CHECKPOINT_REPO = "DavidHidary/lewm-jax"
 
 
 def resolve_hf_files(path_or_repo: str | Path, *, revision: str | None = None) -> tuple[Path, Path]:
@@ -57,8 +58,11 @@ def resolve_jax_files(
     *,
     revision: str | None = None,
     weights_name: str = SAFETENSORS_NAME,
+    subfolder: str | None = None,
 ) -> tuple[Path, Path]:
     path = Path(path_or_repo).expanduser()
+    if subfolder:
+        path /= subfolder
     if (path / "config.json").exists() and (path / weights_name).exists():
         return path / "config.json", path / weights_name
     if isinstance(path_or_repo, Path) or str(path_or_repo).startswith("/"):
@@ -73,8 +77,8 @@ def resolve_jax_files(
             "Install huggingface_hub or provide a local checkpoint directory."
         ) from exc
 
-    config = hf_hub_download(str(path_or_repo), "config.json", revision=revision)
-    weights = hf_hub_download(str(path_or_repo), weights_name, revision=revision)
+    config = hf_hub_download(str(path_or_repo), "config.json", revision=revision, subfolder=subfolder)
+    weights = hf_hub_download(str(path_or_repo), weights_name, revision=revision, subfolder=subfolder)
     return Path(config), Path(weights)
 
 
@@ -387,15 +391,20 @@ def load_lewm_hf(
 
 
 def load_lewm_jax(
-    path_or_repo: str | Path = "DavidHidary/lewm-pusht-jax",
+    path_or_repo: str | Path = JAX_CHECKPOINT_REPO,
     *,
     revision: str | None = None,
     weights_name: str = SAFETENSORS_NAME,
+    subfolder: str | None = None,
 ) -> JEPA:
+    """Load a JAX checkpoint from a Hugging Face repository or local directory."""
+    if path_or_repo == JAX_CHECKPOINT_REPO and subfolder is None:
+        subfolder = "pusht"
     config_path, weights_path = resolve_jax_files(
         path_or_repo,
         revision=revision,
         weights_name=weights_name,
+        subfolder=subfolder,
     )
     cfg = json.loads(config_path.read_text())
     sd = load_safetensors_state_dict(weights_path)
